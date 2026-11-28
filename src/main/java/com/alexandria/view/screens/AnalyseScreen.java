@@ -348,6 +348,9 @@ public class AnalyseScreen extends StackPane {
         boolean hasNoMatches = matches == null || matches.isEmpty();
         searchView.setNoMatchesVisible(hasNoMatches);
         if (hasNoMatches) {
+            if (searchView.getTrackedWordsList().contains(term)) {
+                searchView.getTrackedWordsList().addOrUpdate(term, 0);
+            }
             resetSearchState();
             documentView.clearSearchHighlights();
             return;

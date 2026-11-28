@@ -100,6 +100,10 @@ public class TrackedWordsList extends VBox {
         showEmptyIfNeeded();
     }
 
+    public boolean contains(String key) {
+        return rows.containsKey(key);
+    }
+
     public void remove(String word) {
         Row row = rows.remove(word);
 

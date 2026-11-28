@@ -121,6 +121,18 @@ public class SearchView extends VBox {
             }
         });
 
+        // Fuzzy and whole word together doesn't make sense. Checking one unchecks the other
+        fuzzyCheckBox.selectedProperty().addListener((observable, wasSelected, isSelected) -> {
+            if (isSelected) {
+                wholeWordCheckBox.setSelected(false);
+            }
+        });
+        wholeWordCheckBox.selectedProperty().addListener((observable, wasSelected, isSelected) -> {
+            if (isSelected) {
+                fuzzyCheckBox.setSelected(false);
+            }
+        });
+
         CheckBox[] options = {
                 fuzzyCheckBox,
                 caseCheckBox,
