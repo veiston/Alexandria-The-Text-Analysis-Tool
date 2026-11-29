@@ -41,11 +41,12 @@ pipeline {
         stage('Unit Tests') {
             steps {
                 script {
+                    def testCommand = 'mvn test -Dtestfx.headless=true -Djava.awt.headless=true -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw'
                     // Tests connect to MariaDB on localhost:3306; it can be local or Docker-published.
                     if (isUnix()) {
-                        sh 'mvn test'
+                        sh testCommand
                     } else {
-                        bat 'mvn test'
+                        bat testCommand
                     }
                 }
             }
@@ -54,10 +55,11 @@ pipeline {
         stage('Generate JaCoCo Report') {
             steps {
                 script {
+                    def verifyCommand = 'mvn verify -Dtestfx.headless=true -Djava.awt.headless=true -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw'
                     if (isUnix()) {
-                        sh 'mvn verify'
+                        sh verifyCommand
                     } else {
-                        bat 'mvn verify'
+                        bat verifyCommand
                     }
                 }
             }
