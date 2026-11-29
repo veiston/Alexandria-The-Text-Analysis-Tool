@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 
 import com.alexandria.view.components.shared.form.Form;
 import com.alexandria.view.components.shared.form.FormField;
+import com.alexandria.view.components.shared.form.validation.FileValidator;
 
 import javafx.scene.Node;
 import javafx.scene.layout.VBox;
@@ -25,7 +26,7 @@ public class UploadPdfForm extends VBox {
         form = new Form.Builder()
                 .field("title", "newProject.projectName", FormField.Type.TEXT, true)
                 .field("fileName", "newProject.fileNameOptional", FormField.Type.TEXT, false)
-                .field("file", "newProject.document", FormField.Type.DOCUMENT_FILE, true)
+                .field("file", "newProject.document", FormField.Type.DOCUMENT_FILE, true, new FileValidator())
                 .submitLabel("newProject.createProject")
                 .build();
 

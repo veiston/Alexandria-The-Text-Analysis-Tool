@@ -60,6 +60,14 @@ public class FileValidatorTest {
         assertNotNull(validator.validate(missingPath, documentField));
     }
 
+    @Test
+    public void rejectsDocumentLargerThan50MiB() throws Exception {
+        File file = tempFolder.newFile("large.txt");
+        setFileSize(file, 50L * 1024 * 1024 + 1);
+
+        assertNotNull(validator.validate(file.getAbsolutePath(), documentField));
+    }
+
     /** Grows a file to an exact size instantly (sparse file) — no need to actually write 6MB of bytes. */
     private void setFileSize(File file, long size) throws Exception {
         try (RandomAccessFile raf = new RandomAccessFile(file, "rw")) {

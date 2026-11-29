@@ -3,6 +3,7 @@ package com.alexandria.view.components.shared.form.validation;
 import java.io.File;
 import java.util.Locale;
 
+import com.alexandria.service.LocalizationService;
 import com.alexandria.view.components.shared.form.FieldValidator;
 import com.alexandria.view.components.shared.form.FormField;
 
@@ -24,14 +25,14 @@ public final class FileValidator implements FieldValidator {
 
     private String validateImage(FormField field, File file) {
         if (!isFileValid(file, MAX_IMAGE_SIZE, ".png", ".jpg", ".jpeg")) {
-            return field.label() + " must be a PNG, JPG, or JPEG image no larger than 5 MiB.";
+            return LocalizationService.getInstance().get("vm.invalidImageFile", field.label());
         }
         return null;
     }
 
     private String validateDocument(FormField field, File file) {
         if (!isFileValid(file, MAX_DOCUMENT_SIZE, ".pdf", ".txt")) {
-            return field.label() + " must be a PDF or TXT file no larger than 50 MiB.";
+            return LocalizationService.getInstance().get("vm.invalidDocumentFile", field.label());
         }
         return null;
     }
