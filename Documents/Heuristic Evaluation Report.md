@@ -8,11 +8,11 @@ Each issue was rated on a severity scale from 0 to 4, and possible improvements 
 
 ## Severity Rating Scale
 
-- 0 – Not a usability problem
-- 1 – Cosmetic problem
-- 2 – Minor usability problem
-- 3 – Major usability problem
-- 4 – Usability catastrophe
+- 0 - Not a usability problem
+- 1 - Cosmetic problem
+- 2 - Minor usability problem
+- 3 - Major usability problem
+- 4 - Usability catastrophe
 
 ## Evaluation Findings
 
