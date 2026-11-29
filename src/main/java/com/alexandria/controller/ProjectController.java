@@ -17,6 +17,8 @@ import com.alexandria.view.components.side_navbar.new_project.NewProjectModal;
 
 public class ProjectController {
 
+    private static final long MAX_UPLOAD_FILE_SIZE = 50L * 1024 * 1024;
+
     private final TextDAO textDAO;
     private final PdfService pdfService;
     private final FileStorageService fileStorageService;
@@ -46,11 +48,21 @@ public class ProjectController {
                 if (file == null)
                     throw new IllegalArgumentException(LocalizationService.getInstance().get("sm.noFileSelected"));
 
+                if (file.length() > MAX_UPLOAD_FILE_SIZE)
+                    throw new IllegalArgumentException(LocalizationService.getInstance().get("sm.fileTooLarge"));
+
                 sourceFile = file;
                 String name = file.getName().toLowerCase();
 
                 if (name.endsWith(".pdf")) {
-                    PdfService.PagedText pagedText = pdfService.extractTextWithPageBoundaries(file);
+                    PdfService.PagedText pagedText;
+
+                    try {
+                        pagedText = pdfService.extractTextWithPageBoundaries(file);
+                    } catch (Exception e) {
+                        throw new IllegalArgumentException(LocalizationService.getInstance().get("sm.damagedPdf"));
+                    }
+
                     content = pagedText.content();
                     pageOffsets = pagedText.pageOffsets();
                 } else if (name.endsWith(".txt")) {
