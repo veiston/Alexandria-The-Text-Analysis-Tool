@@ -11,9 +11,9 @@ pipeline {
         DOCKERHUB_REPO = 'ksenishl/alexandria'
         DOCKER_IMAGE_TAG = '1.0.0'
         DOCKER_IMAGE_LATEST_TAG = 'latest'
-        DOCKERHUB_CREDENTIALS_ID = 'dockerhub-credentials'
+        DOCKERHUB_CREDENTIALS_ID = 'Docker_Hub'
         SONARQUBE_SERVER = 'SonarQubeServer'
-        SONAR_TOKEN_CREDENTIALS_ID = 'sonarqube-token'
+        SONAR_TOKEN_CREDENTIALS_ID = 'SONAR_TOKEN'
         SONAR_PROJECT_KEY = 'alexandria'
         SONAR_PROJECT_NAME = 'Alexandria'
     }
