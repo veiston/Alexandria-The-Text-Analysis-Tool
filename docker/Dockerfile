@@ -1,8 +1,10 @@
-FROM --platform=linux/amd64 eclipse-temurin:17-jdk-jammy
+FROM --platform=linux/amd64 eclipse-temurin:21-jdk-jammy
 
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y \
+    libasound2 \
+    libgl1 \
     libx11-6 \
     libxext6 \
     libxrender1 \
@@ -13,16 +15,15 @@ RUN apt-get update && apt-get install -y \
     gdk-pixbuf2.0-bin \
     librsvg2-common \
     shared-mime-info \
-    fonts-ipafont-gothic \
-    fonts-ipafont-mincho \
+    fonts-dejavu-core \
     wget \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN wget https://download2.gluonhq.com/openjfx/17.0.2/openjfx-17.0.2_linux-x64_bin-sdk.zip \
-    && unzip openjfx-17.0.2_linux-x64_bin-sdk.zip \
-    && mv javafx-sdk-17.0.2 /javafx-sdk \
-    && rm openjfx-17.0.2_linux-x64_bin-sdk.zip
+RUN wget https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_linux-x64_bin-sdk.zip \
+    && unzip openjfx-21.0.2_linux-x64_bin-sdk.zip \
+    && mv javafx-sdk-21.0.2 /javafx-sdk \
+    && rm openjfx-21.0.2_linux-x64_bin-sdk.zip
 
 COPY target/alexandria-1.0.0.jar app.jar
 

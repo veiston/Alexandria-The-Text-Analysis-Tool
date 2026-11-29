@@ -28,40 +28,13 @@ pipeline {
 
         stage('Build') {
             steps {
-                script {
-                    if (isUnix()) {
-                        sh 'mvn clean package -DskipTests'
-                    } else {
-                        bat 'mvn clean package -DskipTests'
-                    }
-                }
+                sh 'mvn clean package -DskipTests'
             }
         }
 
-        stage('Unit Tests') {
+        stage('Test and Generate Reports') {
             steps {
-                script {
-                    def testCommand = 'mvn test -Dtestfx.headless=true -Djava.awt.headless=true -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw'
-                    // Tests connect to MariaDB on localhost:3306; it can be local or Docker-published.
-                    if (isUnix()) {
-                        sh testCommand
-                    } else {
-                        bat testCommand
-                    }
-                }
-            }
-        }
-
-        stage('Generate JaCoCo Report') {
-            steps {
-                script {
-                    def verifyCommand = 'mvn verify -Dtestfx.headless=true -Djava.awt.headless=true -Dglass.platform=Monocle -Dmonocle.platform=Headless -Dprism.order=sw'
-                    if (isUnix()) {
-                        sh verifyCommand
-                    } else {
-                        bat verifyCommand
-                    }
-                }
+                sh 'mvn verify'
             }
         }
 
@@ -91,14 +64,7 @@ pipeline {
                     variable: 'SONAR_TOKEN'
                 )]) {
                     withSonarQubeEnv("${env.SONARQUBE_SERVER}") {
-                        script {
-                            def command = "mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -Dsonar.host.url=${env.SONAR_HOST_URL} -Dsonar.token=${env.SONAR_TOKEN} -Dsonar.projectKey=${env.SONAR_PROJECT_KEY} -Dsonar.projectName=${env.SONAR_PROJECT_NAME} -Dsonar.organization="
-                            if (isUnix()) {
-                                sh command
-                            } else {
-                                bat command
-                            }
-                        }
+                        sh "mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar -Dsonar.host.url=${env.SONAR_HOST_URL} -Dsonar.token=${env.SONAR_TOKEN} -Dsonar.projectKey=${env.SONAR_PROJECT_KEY} -Dsonar.projectName=${env.SONAR_PROJECT_NAME}"
                     }
                 }
             }
@@ -144,11 +110,7 @@ pipeline {
                         '--platform linux/amd64 -f docker/Dockerfile .'
                     )
                     def tagCommand = "docker tag ${DOCKERHUB_REPO}:${DOCKER_IMAGE_TAG} ${DOCKERHUB_REPO}:${DOCKER_IMAGE_LATEST_TAG}"
-                    if (isUnix()) {
-                        sh tagCommand
-                    } else {
-                        bat tagCommand
-                    }
+                    sh tagCommand
                 }
             }
         }
@@ -160,23 +122,13 @@ pipeline {
                     usernameVariable: 'DOCKERHUB_USERNAME',
                     passwordVariable: 'DOCKERHUB_PASSWORD'
                 )]) {
-                    script {
-                        if (isUnix()) {
-                            sh '''
-                                echo "$DOCKERHUB_PASSWORD" | docker login \\
-                                    -u "$DOCKERHUB_USERNAME" \\
-                                    --password-stdin
-                                docker push "$DOCKERHUB_REPO:$DOCKER_IMAGE_TAG"
-                                docker push "$DOCKERHUB_REPO:$DOCKER_IMAGE_LATEST_TAG"
-                            '''
-                        } else {
-                            bat '''
-                                echo %DOCKERHUB_PASSWORD% | docker login -u "%DOCKERHUB_USERNAME%" --password-stdin
-                                docker push "%DOCKERHUB_REPO%:%DOCKER_IMAGE_TAG%"
-                                docker push "%DOCKERHUB_REPO%:%DOCKER_IMAGE_LATEST_TAG%"
-                            '''
-                        }
-                    }
+                    sh '''
+                        echo "$DOCKERHUB_PASSWORD" | docker login \\
+                            -u "$DOCKERHUB_USERNAME" \\
+                            --password-stdin
+                        docker push "$DOCKERHUB_REPO:$DOCKER_IMAGE_TAG"
+                        docker push "$DOCKERHUB_REPO:$DOCKER_IMAGE_LATEST_TAG"
+                    '''
                 }
             }
         }
