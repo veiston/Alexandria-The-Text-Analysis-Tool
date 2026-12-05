@@ -48,8 +48,9 @@ public class ProjectController {
                 if (file == null)
                     throw new IllegalArgumentException(LocalizationService.getInstance().get("sm.noFileSelected"));
 
-                if (file.length() > MAX_UPLOAD_FILE_SIZE)
+                if (file.length() > MAX_UPLOAD_FILE_SIZE) {
                     throw new IllegalArgumentException(LocalizationService.getInstance().get("sm.fileTooLarge"));
+                }
 
                 sourceFile = file;
                 String name = file.getName().toLowerCase();
