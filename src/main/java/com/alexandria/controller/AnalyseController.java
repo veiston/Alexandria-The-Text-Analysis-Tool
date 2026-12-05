@@ -145,7 +145,10 @@ public class AnalyseController {
             return SaveOutcome.error(LocalizationService.getInstance().get("sm.noTextOpen"));
         }
 
-        if (currentText.getUserId() == null || currentText.getId() == null) {
+        User user = session.getCurrentUser();
+        if (user == null
+                || currentText.getId() == null
+                || !java.util.Objects.equals(user.getId(), currentText.getUserId())) {
             return SaveOutcome.error(LocalizationService.getInstance().get("sm.logInAndSaveProject"));
         }
 

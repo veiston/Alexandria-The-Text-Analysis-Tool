@@ -377,7 +377,7 @@ public class MainController {
             if (outcome.success()) {
                 analyseScreen.showSaved(outcome.savedCount());
             } else {
-                System.err.println(outcome.message());
+                ErrorAlert.show(outcome.message());
             }
         });
 

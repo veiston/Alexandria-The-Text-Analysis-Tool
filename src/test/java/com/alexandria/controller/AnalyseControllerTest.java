@@ -1,6 +1,8 @@
 package com.alexandria.controller;
 
+import com.alexandria.model.Language;
 import com.alexandria.model.Text;
+import com.alexandria.model.User;
 import com.alexandria.service.analysis.SearchMatch;
 import com.alexandria.service.analysis.SearchServiceINT;
 import com.alexandria.service.analysis.SearchSettings;
@@ -434,6 +436,71 @@ public class AnalyseControllerTest extends UnitTestBase {
                                 .thenReturn(analysisResult);
 
                 controller.openText(text, List.of(0));
+        }
+
+        // ---------------------------------------------------------
+        // saveAnalysis() and authentication
+        // ---------------------------------------------------------
+
+        private static final String LOG_IN_MESSAGE = "Log in and save the project to keep its analysis.";
+
+        private Text openOwnedText(int ownerId) {
+                Text text = mock(Text.class);
+                when(text.getContent()).thenReturn("Some saved project text.");
+                when(text.getUserId()).thenReturn(ownerId);
+                when(text.getId()).thenReturn(10);
+                when(textAnalysisService.analyzeText(any(String.class), any(List.class)))
+                                .thenReturn(mock(TextAnalysisResult.class));
+                controller.openText(text, List.of(0));
+                return text;
+        }
+
+        private User user(int id) {
+                return new User(id, "Test User", "test@example.com", null, null, "secret123", Language.ENGLISH);
+        }
+
+        @Test
+        public void saveAnalysis_afterLogout_isBlockedAndAsksToLogIn() {
+                session.login(user(7));
+                openOwnedText(7);
+
+                session.logout();
+
+                AnalyseController.SaveOutcome outcome = controller.saveAnalysis();
+
+                assertFalse(outcome.success());
+                assertEquals(LOG_IN_MESSAGE, outcome.message());
+                assertEquals(0, outcome.savedCount());
+        }
+
+        @Test
+        public void saveAnalysis_loggedInAsAnotherUser_isBlocked() {
+                session.login(user(7));
+                openOwnedText(7);
+
+                session.logout();
+                session.login(user(8));
+
+                AnalyseController.SaveOutcome outcome = controller.saveAnalysis();
+
+                assertFalse(outcome.success());
+                assertEquals(LOG_IN_MESSAGE, outcome.message());
+        }
+
+        @Test
+        public void saveAnalysis_guestWithUnsavedText_isBlocked() {
+                Text text = mock(Text.class);
+                when(text.getContent()).thenReturn("Guest text.");
+                when(text.getUserId()).thenReturn(null);
+                when(text.getId()).thenReturn(null);
+                when(textAnalysisService.analyzeText(any(String.class), any(List.class)))
+                                .thenReturn(mock(TextAnalysisResult.class));
+                controller.openText(text, List.of(0));
+
+                AnalyseController.SaveOutcome outcome = controller.saveAnalysis();
+
+                assertFalse(outcome.success());
+                assertEquals(LOG_IN_MESSAGE, outcome.message());
         }
 
         private void prepareSearch(List<SearchMatch> matches) {
